@@ -4,10 +4,12 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
 
-        System.out.print("$ ");
-        System.out.flush();
+        while (true) {
+            System.out.print("$ ");
+            System.out.flush();
 
-        String input = scanner.nextLine();
-        System.out.println(input + ": command not found");
+            String input = scanner.nextLine();
+            System.out.println(input + ": command not found");
+        }
     }
 }
