@@ -11,10 +11,6 @@ public class Main {
             System.out.print("$ ");
             System.out.flush();
 
-            if (!scanner.hasNextLine()) {
-                break;
-            }
-
             String input = scanner.nextLine();
 
             if (input.equals("exit")) {
@@ -30,7 +26,15 @@ public class Main {
             if (parts.get(0).equals("echo")) {
                 System.out.println(String.join(" ", parts.subList(1, parts.size())));
             } else {
-                System.out.println(input + ": command not found");
+                try {
+                    ProcessBuilder pb = new ProcessBuilder(parts);
+                    pb.inheritIO();
+
+                    Process process = pb.start();
+                    process.waitFor();
+                } catch (Exception e) {
+                    System.out.println(input + ": command not found");
+                }
             }
         }
     }
