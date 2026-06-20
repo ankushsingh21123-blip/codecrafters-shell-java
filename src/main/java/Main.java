@@ -1,11 +1,13 @@
 else if (input.startsWith("cd ")) {
     String path = input.substring(3);
 
+    if (path.equals("~")) {
+        path = System.getenv("HOME");
+    }
+
     File newDir;
 
-    if (path.equals("~")) {
-        newDir = new File(System.getenv("HOME"));
-    } else if (new File(path).isAbsolute()) {
+    if (new File(path).isAbsolute()) {
         newDir = new File(path);
     } else {
         newDir = new File(currentDirectory, path);
@@ -16,6 +18,6 @@ else if (input.startsWith("cd ")) {
     if (newDir.exists() && newDir.isDirectory()) {
         currentDirectory = newDir;
     } else {
-        System.out.println("cd: " + path + ": No such file or directory");
+        System.out.println("cd: " + input.substring(3) + ": No such file or directory");
     }
 }
