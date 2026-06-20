@@ -47,11 +47,9 @@ public class Main {
                     path = System.getenv("HOME");
                 }
 
-                File newDir;
+                File newDir = new File(path);
 
-                if (new File(path).isAbsolute()) {
-                    newDir = new File(path);
-                } else {
+                if (!newDir.isAbsolute()) {
                     newDir = new File(currentDirectory, path);
                 }
 
@@ -64,19 +62,70 @@ public class Main {
                 }
             }
 
-            else {
-                try {
-                    ProcessBuilder pb = new ProcessBuilder(parts);
-                    pb.directory(currentDirectory);
-                    pb.inheritIO();
+            else if (command.equals("type")) {
+                if (parts.size() < 2) {
+                    continue;
+                }
 
-                    Process process = pb.start();
-                    process.waitFor();
-                } catch (Exception e) {
+                String cmd = parts.get(1);
+
+                if (cmd.equals("echo")
+                        || cmd.equals("exit")
+                        || cmd.equals("pwd")
+                        || cmd.equals("cd")
+                        || cmd.equals("type")) {
+
+                    System.out.println(cmd + " is a shell builtin");
+                } else {
+                    File executable = findExecutable(cmd);
+
+                    if (executable != null) {
+                        System.out.println(cmd + " is " + executable.getAbsolutePath());
+                    } else {
+                        System.out.println(cmd + ": not found");
+                    }
+                }
+            }
+
+            else {
+                File executable = findExecutable(command);
+
+                if (executable != null) {
+                    try {
+                        ProcessBuilder pb = new ProcessBuilder(parts);
+                        pb.directory(currentDirectory);
+                        pb.inheritIO();
+
+                        Process process = pb.start();
+                        process.waitFor();
+                    } catch (Exception e) {
+                        System.out.println(input + ": command not found");
+                    }
+                } else {
                     System.out.println(input + ": command not found");
                 }
             }
         }
+    }
+
+    private static File findExecutable(String cmd) {
+        String pathEnv = System.getenv("PATH");
+
+        if (pathEnv == null) {
+            return null;
+        }
+
+        String[] paths = pathEnv.split(File.pathSeparator);
+
+        for (String dir : paths) {
+            File file = new File(dir, cmd);
+
+            if (file.exists() && file.canExecute()) {
+                return file;
+            }
+        }
+
+        return null;
     }
 
     private static List<String> parseArgs(String input) {
