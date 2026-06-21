@@ -94,8 +94,7 @@ public class Main {
                 break;
             }
             case "jobs":
-                reapCompletedJobs(false);
-                printRunningJobs(redirect);
+                jobsBuiltin(redirect);
                 break;
             default:
                 runExternal(parts, redirect, background);
@@ -277,9 +276,23 @@ public class Main {
         }
     }
 
-    private static void printRunningJobs(RedirectInfo redirect) throws IOException {
+    /** Show all jobs: Done (and reap) then Running */
+    private static void jobsBuiltin(RedirectInfo redirect) throws IOException {
         StringBuilder sb = new StringBuilder();
-        for (Job job : jobTable) sb.append("[").append(job.id).append("]").append(jobMarker(job)).append("  ").append(padStatus("Running")).append(job.command).append(" &\n");
+        List<Job> toRemove = new ArrayList<>();
+        // Snapshot markers before removing anything
+        for (Job job : new ArrayList<>(jobTable)) {
+            String marker = jobMarker(job);
+            if (!job.process.isAlive()) {
+                sb.append("[").append(job.id).append("]").append(marker)
+                  .append("  ").append(padStatus("Done")).append(job.command).append("\n");
+                toRemove.add(job);
+            } else {
+                sb.append("[").append(job.id).append("]").append(marker)
+                  .append("  ").append(padStatus("Running")).append(job.command).append(" &\n");
+            }
+        }
+        jobTable.removeAll(toRemove);
         if (redirect.stdoutFile != null) writeToFile(redirect.stdoutFile, sb.toString(), redirect.appendStdout);
         else System.out.print(sb.toString());
     }
