@@ -56,6 +56,7 @@ public class Main {
         }
 
         RedirectInfo redirect = parseRedirection(input);
+        ensureRedirectFiles(redirect);
         List<String> parts = redirect.args;
         if (parts.isEmpty()) return;
 
@@ -401,6 +402,22 @@ public class Main {
     }
 
     // ─── UTILITIES ────────────────────────────────────────────────────────────
+
+    private static void ensureRedirectFiles(RedirectInfo redirect) throws IOException {
+        if (redirect.stdoutFile != null && !redirect.appendStdout) {
+            new FileOutputStream(redirect.stdoutFile, false).close();
+        }
+        if (redirect.stderrFile != null && !redirect.appendStderr) {
+            new FileOutputStream(redirect.stderrFile, false).close();
+        }
+        // For append mode, ensure the file exists (but don't truncate)
+        if (redirect.stdoutFile != null && redirect.appendStdout) {
+            new FileOutputStream(redirect.stdoutFile, true).close();
+        }
+        if (redirect.stderrFile != null && redirect.appendStderr) {
+            new FileOutputStream(redirect.stderrFile, true).close();
+        }
+    }
 
     private static File findExecutable(String cmd) {
         if (cmd.contains("/")) {
