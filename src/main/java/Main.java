@@ -263,8 +263,11 @@ public class Main {
     // ─── JOB TABLE ────────────────────────────────────────────────────────────
 
     private static int nextJobId() {
-        if (jobTable.isEmpty()) return 1;
-        return jobTable.stream().mapToInt(j -> j.id).max().getAsInt() + 1;
+        Set<Integer> used = new HashSet<>();
+        for (Job j : jobTable) used.add(j.id);
+        int id = 1;
+        while (used.contains(id)) id++;
+        return id;
     }
 
     private static void reapCompletedJobs(boolean printDone) {
