@@ -37,7 +37,11 @@ public class Main {
             if (input == null) break;
             input = input.trim();
             if (input.isEmpty()) continue;
-            executeInput(input);
+            try {
+                executeInput(input);
+            } catch (IOException error) {
+                System.err.println(error.getMessage());
+            }
         }
     }
 
@@ -72,13 +76,16 @@ public class Main {
                 writeOut(currentDirectory.getCanonicalPath(), redirect);
                 break;
             case "cd": {
-                String path = parts.size() > 1 ? parts.get(1) : System.getenv("HOME");
-                if (path == null || path.equals("~")) path = System.getenv("HOME");
+                String path = parts.size() > 1 ? parts.get(1) : "~";
+                if (path.equals("~")) {
+                    path = System.getenv("HOME");
+                    if (path == null || path.isBlank()) path = System.getProperty("user.home");
+                }
                 File newDir = new File(path);
                 if (!newDir.isAbsolute()) newDir = new File(currentDirectory, path);
                 newDir = newDir.getCanonicalFile();
                 if (newDir.exists() && newDir.isDirectory()) currentDirectory = newDir;
-                else System.err.println("cd: " + path + ": No such file or directory");
+                else writeError("cd: " + path + ": No such file or directory", redirect);
                 break;
             }
             case "type": {
@@ -105,7 +112,7 @@ public class Main {
 
     private static void runExternal(List<String> parts, RedirectInfo redirect, boolean background) throws Exception {
         File exec = findExecutable(parts.get(0));
-        if (exec == null) { System.err.println(parts.get(0) + ": command not found"); return; }
+        if (exec == null) { writeError(parts.get(0) + ": command not found", redirect); return; }
 
         ProcessBuilder pb = new ProcessBuilder(parts);
         pb.directory(currentDirectory);
@@ -317,11 +324,21 @@ public class Main {
         else System.out.println(text);
     }
 
+    private static void writeError(String message, RedirectInfo redirect) throws IOException {
+        if (redirect.stderrFile == null) System.err.println(message);
+        else writeToFile(redirect.stderrFile, message + "\n", redirect.appendStderr);
+    }
+
     private static void writeToFile(String filename, String content, boolean append) throws IOException {
         try (FileWriter fw = new FileWriter(filename, append)) { fw.write(content); }
     }
 
     // ─── PARSING ──────────────────────────────────────────────────────────────
+
+    // The JVM working directory stays fixed while the shell moves with cd.
+    private static String redirectPath(String raw) {
+        return currentDirectory.toPath().resolve(unquote(raw)).toString();
+    }
 
     private static RedirectInfo parseRedirection(String input) {
         List<String> rawToks = rawTokenize(input);
@@ -331,13 +348,13 @@ public class Main {
         while (i < rawToks.size()) {
             String tok = rawToks.get(i);
             if ((tok.equals(">") || tok.equals("1>")) && i + 1 < rawToks.size()) {
-                info.stdoutFile = unquote(rawToks.get(++i)); info.appendStdout = false;
+                info.stdoutFile = redirectPath(rawToks.get(++i)); info.appendStdout = false;
             } else if ((tok.equals(">>") || tok.equals("1>>")) && i + 1 < rawToks.size()) {
-                info.stdoutFile = unquote(rawToks.get(++i)); info.appendStdout = true;
+                info.stdoutFile = redirectPath(rawToks.get(++i)); info.appendStdout = true;
             } else if (tok.equals("2>") && i + 1 < rawToks.size()) {
-                info.stderrFile = unquote(rawToks.get(++i)); info.appendStderr = false;
+                info.stderrFile = redirectPath(rawToks.get(++i)); info.appendStderr = false;
             } else if (tok.equals("2>>") && i + 1 < rawToks.size()) {
-                info.stderrFile = unquote(rawToks.get(++i)); info.appendStderr = true;
+                info.stderrFile = redirectPath(rawToks.get(++i)); info.appendStderr = true;
             } else cleanToks.add(tok);
             i++;
         }

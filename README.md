@@ -1,6 +1,26 @@
 [![progress-banner](https://backend.codecrafters.io/progress/shell/da06073b-6fa6-491d-9c94-dff1d039b5b5)](https://app.codecrafters.io/users/ankushsingh21123-blip?r=2qF)
 
-This is a starting point for Java solutions to the
+# A small shell in Java
+
+[Follow a redirection example](https://ankushsingh21123-blip.github.io/codecrafters-shell-java/) in your browser. This walkthrough uses a fixed sample session.
+
+Run the shell with JDK 26 from the repository root in a local terminal.
+
+    java src/main/java/Main.java
+
+Try echo, pwd, cd, type and jobs. The shell also handles quoted arguments, pipelines, external programs, background jobs, and separate output and error files. Use a scratch folder for experiments. The > operator replaces a file while >> appends.
+
+## Regression checks
+
+With Python 3 and JDK 26 on PATH, run the following command.
+
+    python tests/shell_test.py
+
+The tests compile Main.java in a temporary folder and check relative output after changing directories, absolute paths, error redirection, missing HOME and recovery after a failed write.
+
+## Challenge
+
+Based on the
 ["Build Your Own Shell" Challenge](https://app.codecrafters.io/courses/shell/overview).
 
 In this challenge, you'll build your own POSIX compliant shell that's capable of

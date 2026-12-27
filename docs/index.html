@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where does the shell write? | Java shell</title>
+<style>
+body{max-width:48rem;padding:1rem;margin:6vh auto;background:#101a23;color:#f1f0e9;font:1rem/1.6 system-ui}
+h1{font:normal clamp(2.4rem,6vw,4rem)/1.1 Georgia;margin:.8rem 0}
+a,small{color:#7fddc6}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem;margin:2rem 0}
+div,pre{border:1px solid #46616d;padding:1rem;border-radius:.6rem}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.6 monospace}
+pre{background:#081219;min-height:8rem;color:#b7f6e8}
+button{padding:.75rem 1rem;margin:0 .5rem .5rem 0;font:inherit;background:#91e0d1;color:#071f23;border:0;border-radius:5px}
+button:disabled{opacity:.45}button:focus-visible{outline:3px solid orange;outline-offset:3px}
+</style>
+<main><small>JAVA SHELL / FILE REDIRECTION</small>
+<h1>Where does the shell write?</h1>
+<p>Step through a sample session. Both folders can contain a file called notes.txt. Watch which one changes after cd.</p>
+<pre id="terminal"></pre>
+<button id="next">Next command</button><button id="reset">Restart</button>
+<p role="status"></p>
+<section><div>Start folder<br><code>notes.txt</code><hr>original</div>
+<div>my folder<br><code>notes.txt</code><hr><code id="file"></code></div></section>
+<p>This walkthrough runs in your browser and has no access to your files. <a href="https://github.com/ankushsingh21123-blip/codecrafters-shell-java#regression-checks">Run the Java tests locally</a>.</p></main>
+<script>
+const commands = ["cd 'my folder'", "echo one > notes.txt", "echo two >> notes.txt"];
+const steps = ['Start with a single file in the starting folder.', 'The shell now works inside my folder.',
+  'The first write creates a second file inside my folder.', 'Append keeps the first line. The starting file is still intact.'];
+const next = document.querySelector('#next');
+function render(n) {
+  document.querySelector('#terminal').textContent = commands.slice(0, n).map(c => '$ ' + c).concat('$ ').join('\n');
+  document.querySelector('#file').textContent = ['No file yet', 'No file yet', 'one', 'one\ntwo'][n];
+  document.querySelector('[role=status]').textContent = steps[n];
+  next.disabled = n === commands.length;
+  next.onclick = () => render(n + 1);
+}
+document.querySelector('#reset').onclick = () => { render(0); next.focus(); };
+render(0);
+</script></html>
